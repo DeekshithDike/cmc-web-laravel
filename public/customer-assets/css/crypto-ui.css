@@ -211,10 +211,10 @@ html.dark body.cmc-guest-body {
   position: relative;
   min-height: 100dvh;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
   padding: 2.5rem 1rem;
-  overflow: hidden;
+  overflow: auto;
 }
 .cmc-guest-card {
   position: relative;
@@ -501,3 +501,42 @@ html:not(.dark) #topbar {
     border-radius: 1rem;
   }
 }
+
+.cmc-maintenance-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid #d97706;
+  background: #fff4d6;
+  color: #78350f;
+  box-shadow: 0 8px 24px rgb(180 83 9 / 0.1);
+}
+.dark .cmc-maintenance-banner {
+  background: #3b2a10;
+  border-color: #fbbf24;
+  color: #fde68a;
+}
+.cmc-maintenance-banner .cmc-maintenance-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+  color: #d97706;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+.dark .cmc-maintenance-banner .cmc-maintenance-icon { color: #fbbf24; }
+.cmc-maintenance-banner .cmc-maintenance-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: #92400e;
+}
+.dark .cmc-maintenance-banner .cmc-maintenance-title { color: #fcd34d; }
+.cmc-maintenance-banner .cmc-maintenance-copy {
+  margin: 0.3rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.cmc-maintenance-banner strong { font-weight: 700; }

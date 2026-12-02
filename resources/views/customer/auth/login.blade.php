@@ -2,6 +2,10 @@
 
 @section('title', 'Customer Login')
 
+@section('banner')
+    @include('partials.maintenance-banner')
+@endsection
+
 @section('content')
 <div class="text-center mb-1">
     <span class="cmc-chip"><i class="ph ph-fingerprint"></i> Member access</span>
