@@ -18,22 +18,11 @@ abstract class TestCase extends BaseTestCase
             $guard = $user->role === UserRole::Admin ? 'admin' : 'customer';
         }
 
-        foreach (['web', 'admin', 'customer', 'superadmin'] as $name) {
+        foreach (['web', 'admin', 'customer'] as $name) {
             Auth::guard($name)->forgetUser();
         }
 
         return parent::actingAs($user, $guard);
-    }
-
-    public function call($method, $uri, $parameters = [], $cookies = [], $files = [], $server = [], $content = null)
-    {
-        $response = parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);
-
-        foreach ($response->headers->getCookies() as $cookie) {
-            $this->withUnencryptedCookie($cookie->getName(), $cookie->getValue());
-        }
-
-        return $response;
     }
 
     protected function assertRedirectedToCredentials($response): string
