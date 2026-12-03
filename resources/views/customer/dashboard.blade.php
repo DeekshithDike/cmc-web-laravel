@@ -4,7 +4,6 @@
 @section('heading', 'Dashboard')
 
 @section('content')
-@include('partials.maintenance-banner')
 @php
     $malaysiaNow = now(\App\Support\IncomeCalendar::timezone());
     $pendingLabel = $pendingWithdrawalCount === 1 ? '1 request' : $pendingWithdrawalCount.' requests';

@@ -23,7 +23,6 @@
     <span class="cmc-float-ico hidden lg:inline-flex" style="bottom:16%;right:18%"><i class="ph ph-currency-circle-dollar"></i></span>
 
     <div class="w-full max-w-md relative z-1 cmc-page-enter">
-        @yield('banner')
         <div class="cmc-guest-card p-6 sm:p-8">
             <a class="flex justify-center mb-5" href="{{ route('landing') }}">
                 <img src="{{ asset('customer-assets/images/logo.png') }}" alt="{{ config('citymax.name') }}" class="h-10 object-contain">
