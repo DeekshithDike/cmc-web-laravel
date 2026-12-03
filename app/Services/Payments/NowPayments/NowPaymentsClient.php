@@ -42,6 +42,23 @@ class NowPaymentsClient
         return $this->request()->post($this->url('/invoice'), $payload)->throw()->json();
     }
 
+    /**
+     * POST /v1/payment — direct payment with a deposit address.
+     * Used by the treasury top-up screen. Member checkout keeps using createInvoice().
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    public function createPayment(array $payload): array
+    {
+        $decoded = $this->request()->post($this->url('/payment'), $payload)->throw()->json();
+        if (! is_array($decoded)) {
+            throw new RuntimeException('NOWPayments payment did not return JSON.');
+        }
+
+        return $decoded;
+    }
+
     public function validateAddress(string $address, string $currency, ?string $extraId = null): array
     {
         $body = [
@@ -120,17 +137,9 @@ class NowPaymentsClient
      */
     public function listPayments(array $query = []): array
     {
-        $filtered = [];
-        foreach ($query as $key => $value) {
-            if ($value === null || $value === '') {
-                continue;
-            }
-            $filtered[$key] = $value;
-        }
-
         $response = $this->request()
             ->withToken($this->bearerToken())
-            ->get($this->url('/payment'), $filtered);
+            ->get($this->url('/payment'), $this->filterQuery($query));
 
         return $this->decodePayoutLookup($response, 'payment list');
     }
@@ -159,17 +168,97 @@ class NowPaymentsClient
      */
     public function listPayouts(array $query = []): array
     {
-        $filtered = [];
-        foreach ($query as $key => $value) {
-            if ($value === null || $value === '') {
-                continue;
-            }
-            $filtered[$key] = $value;
-        }
-
-        $response = $this->request()->get($this->url('/payout'), $filtered);
+        $response = $this->request()->get($this->url('/payout'), $this->filterQuery($query));
 
         return $this->decodePayoutLookup($response, 'payout list');
+    }
+
+    /**
+     * GET /v1/balance — JWT + API key.
+     *
+     * @return array<string, mixed>
+     */
+    public function getBalance(): array
+    {
+        $response = $this->request()
+            ->withToken($this->bearerToken())
+            ->get($this->url('/balance'));
+
+        return $this->decodePayoutLookup($response, 'balance');
+    }
+
+    /**
+     * GET /v1/estimate
+     *
+     * @return array<string, mixed>
+     */
+    public function getEstimate(string $amount, string $from, string $to): array
+    {
+        $response = $this->request()->get($this->url('/estimate'), [
+            'amount' => $amount,
+            'currency_from' => strtolower($from),
+            'currency_to' => strtolower($to),
+        ]);
+
+        return $this->decodePayoutLookup($response, 'estimate');
+    }
+
+    /**
+     * GET /v1/payout/fee
+     *
+     * @return array<string, mixed>
+     */
+    public function getPayoutFee(string $currency, string $amount): array
+    {
+        $response = $this->request()->get($this->url('/payout/fee'), [
+            'currency' => strtolower($currency),
+            'amount' => $amount,
+        ]);
+
+        return $this->decodePayoutLookup($response, 'payout fee');
+    }
+
+    /**
+     * GET /v1/payout-withdrawal/min-amount/{currency}
+     *
+     * @return array<string, mixed>
+     */
+    public function getMinimumPayoutAmount(string $currency): array
+    {
+        $currency = strtolower($currency);
+        $response = $this->request()->get($this->url('/payout-withdrawal/min-amount/'.$currency));
+
+        return $this->decodePayoutLookup($response, 'minimum payout');
+    }
+
+    /**
+     * GET /v1/conversion — JWT + API key.
+     *
+     * @param  array<string, scalar|null>  $query
+     * @return array<string, mixed>
+     */
+    public function listConversions(array $query = []): array
+    {
+        $response = $this->request()
+            ->withToken($this->bearerToken())
+            ->get($this->url('/conversion'), $this->filterQuery($query));
+
+        return $this->decodePayoutLookup($response, 'conversion list');
+    }
+
+    /**
+     * POST /v1/conversion — JWT + API key.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    public function createConversion(array $payload): array
+    {
+        $response = $this->request()
+            ->withToken($this->bearerToken())
+            ->post($this->url('/conversion'), $payload);
+
+        return $this->decodePayoutLookup($response, 'conversion');
     }
 
     public function verifyIpnSignature(?string $rawBody, ?string $signature): bool
@@ -263,6 +352,23 @@ class NowPaymentsClient
     private function url(string $path): string
     {
         return rtrim((string) config('payments.nowpayments.base_url'), '/').'/'.ltrim($path, '/');
+    }
+
+    /**
+     * @param  array<string, scalar|null>  $query
+     * @return array<string, scalar>
+     */
+    private function filterQuery(array $query): array
+    {
+        $filtered = [];
+        foreach ($query as $key => $value) {
+            if ($value === null || $value === '') {
+                continue;
+            }
+            $filtered[$key] = $value;
+        }
+
+        return $filtered;
     }
 
     /**

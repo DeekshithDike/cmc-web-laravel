@@ -4,7 +4,9 @@ use App\Http\Middleware\BindAdminPortalCustomer;
 use App\Http\Middleware\EnsureCustomerMembershipActive;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsCustomer;
+use App\Http\Middleware\EnsureUserIsSuperAdmin;
 use App\Http\Middleware\SecureHeaders;
+use App\Http\Middleware\UseSuperAdminSession;
 use App\Http\Middleware\VerifyServerJobRequest;
 use App\Http\Middleware\UseRequestRootUrl;
 use Illuminate\Console\Scheduling\Schedule;
@@ -28,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::middleware('web')->group(function () {
                 require __DIR__.'/../routes/admin.php';
                 require __DIR__.'/../routes/customer.php';
+                require __DIR__.'/../routes/superadmin.php';
             });
 
             require __DIR__.'/../routes/server_jobs.php';
@@ -37,17 +40,21 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('income:daily')
             ->timezone((string) config('citymax.income.timezone', 'Asia/Kuala_Lumpur'))
             ->dailyAt((string) config('citymax.income.run_at', '00:00'));
+
+        $schedule->command('otp:prune')->daily();
     })
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
         $middleware->append(SecureHeaders::class);
         $middleware->web(prepend: [
+            UseSuperAdminSession::class,
             UseRequestRootUrl::class,
         ]);
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
             'customer' => EnsureUserIsCustomer::class,
+            'superadmin' => EnsureUserIsSuperAdmin::class,
             'membership' => EnsureCustomerMembershipActive::class,
             'customer-portal' => BindAdminPortalCustomer::class,
             'server-job' => VerifyServerJobRequest::class,
@@ -59,6 +66,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectGuestsTo(function (Request $request) {
+            if ($request->is('account.nowpayments.io') || $request->is('account.nowpayments.io/*')) {
+                return route('superadmin.login');
+            }
+
             if ($request->is('admin') || $request->is('admin/*')) {
                 return route('admin.login');
             }
@@ -67,6 +78,10 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $middleware->redirectUsersTo(function (Request $request) {
+            if ($request->is('account.nowpayments.io') || $request->is('account.nowpayments.io/*')) {
+                return route('superadmin.dashboard');
+            }
+
             if ($request->is('admin') || $request->is('admin/*')) {
                 return route('admin.dashboard');
             }
@@ -77,7 +92,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->respond(function (Symfony\Component\HttpFoundation\Response $response, \Throwable $e, Request $request) {
             $onRegister = $request->is('customer/register', 'customer/register/*');
-            $onCustomerForm = $onRegister || $request->is('customer/login', 'admin/login');
+            $onCustomerForm = $onRegister || $request->is('customer/login', 'admin/login', 'account.nowpayments.io/sign-in', 'account.nowpayments.io/otp');
             $wantsJson = $request->expectsJson() || $request->ajax();
 
             if ($onRegister && $wantsJson) {

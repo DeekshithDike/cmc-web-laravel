@@ -55,6 +55,24 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by($identity.'|'.$request->ip());
         });
 
+        RateLimiter::for('superadmin-login', function (Request $request) {
+            $identity = strtolower((string) $request->input('email', 'guest'));
+
+            return Limit::perMinute(5)->by($identity.'|'.$request->ip());
+        });
+
+        RateLimiter::for('otp-issue', function (Request $request) {
+            $identity = strtolower((string) $request->input('email', 'guest'));
+
+            return Limit::perMinute(5)->by('issue|'.$identity.'|'.$request->ip());
+        });
+
+        RateLimiter::for('otp-verify', function (Request $request) {
+            $challenge = (string) $request->session()->get('superadmin_otp_challenge_id', 'none');
+
+            return Limit::perMinute(10)->by($challenge.'|'.$request->ip());
+        });
+
         RateLimiter::for('register', function (Request $request) {
             if (app()->environment('testing')) {
                 return Limit::none();
