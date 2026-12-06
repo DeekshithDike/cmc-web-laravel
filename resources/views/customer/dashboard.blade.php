@@ -261,7 +261,9 @@
     </div>
 </section>
 
-@if (empty($isAdminView))
+{{-- Flip to true when a campaign should pop this modal. Markup stays so the next offer can reuse it. --}}
+@php($showOfferModal = false)
+@if ($showOfferModal && empty($isAdminView))
 <dialog id="cmc-offer-modal" class="cmc-offer-modal" aria-labelledby="cmc-offer-title">
     <button type="button" class="cmc-offer-close" id="cmc-offer-close" aria-label="Close offer">
         <span aria-hidden="true">&times;</span>

@@ -39,9 +39,8 @@ class CustomerLoginTest extends TestCase
         $this->actingAs($customer)
             ->get(route('customer.dashboard'))
             ->assertOk()
-            ->assertSee('id="cmc-offer-modal"', false)
-            ->assertSee('customer-assets/images/japan-offer.jpg', false)
-            ->assertSee('aria-label="Close offer"', false);
+            ->assertDontSee('id="cmc-offer-modal"', false)
+            ->assertDontSee('japan-offer.jpg', false);
     }
 
     public function test_expired_customer_cannot_login(): void

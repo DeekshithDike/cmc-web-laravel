@@ -92,10 +92,9 @@ class CustomerDashboardSummaryTest extends TestCase
             ->assertSee('Without sponsor', false)
             ->assertSee('With your sponsor ID', false)
             ->assertDontSee('Quick actions', false)
-            ->assertSee('id="cmc-offer-modal"', false)
-            ->assertSee('customer-assets/images/japan-offer.jpg', false)
-            ->assertSee('aria-label="Close offer"', false)
-            ->assertSee('Special Goa Offer', false);
+            ->assertDontSee('id="cmc-offer-modal"', false)
+            ->assertDontSee('japan-offer.jpg', false)
+            ->assertDontSee('Special Goa Offer', false);
     }
 
     public function test_admin_customer_dashboard_shows_the_same_summary_and_invite_links(): void
