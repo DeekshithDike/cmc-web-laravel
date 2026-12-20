@@ -136,6 +136,7 @@
 
 <main id="main-content" class="pt-16 lg:ml-64 min-h-dvh transition-all duration-300 relative z-1">
     <div class="p-4 sm:p-6 lg:p-8 cmc-page-enter">
+        @include('partials.maintenance-banner')
         @include('partials.alerts')
         @yield('content')
     </div>

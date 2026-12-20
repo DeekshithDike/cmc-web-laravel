@@ -94,7 +94,11 @@ class CustomerDashboardSummaryTest extends TestCase
             ->assertDontSee('Quick actions', false)
             ->assertDontSee('id="cmc-offer-modal"', false)
             ->assertDontSee('japan-offer.jpg', false)
-            ->assertDontSee('Special Goa Offer', false);
+            ->assertDontSee('Special Goa Offer', false)
+            ->assertSee('Income plan update', false)
+            ->assertSee('binary matching and referral income are paid at', false)
+            ->assertSee('15 December 2026', false)
+            ->assertSee('5%', false);
     }
 
     public function test_admin_customer_dashboard_shows_the_same_summary_and_invite_links(): void
@@ -123,7 +127,9 @@ class CustomerDashboardSummaryTest extends TestCase
             ->assertDontSee('Request withdrawal', false)
             ->assertDontSee('Quick actions', false)
             ->assertDontSee('id="cmc-offer-modal"', false)
-            ->assertDontSee('japan-offer.jpg', false);
+            ->assertDontSee('japan-offer.jpg', false)
+            ->assertSee('Income plan update', false)
+            ->assertSee('15 December 2026', false);
     }
 
     public function test_dashboard_does_not_show_another_customers_earnings_or_withdrawals(): void
